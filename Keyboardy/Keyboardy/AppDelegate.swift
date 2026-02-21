@@ -10,28 +10,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         logger.info("Keyboardy spike starting...")
+        setupMenuBar()
 
-        // Check accessibility permission
-        if !AXIsProcessTrusted() {
-            logger.warning("Accessibility permission not granted. Requesting...")
+        // Always try to start immediately — permission may already be cached
+        // even if AXIsProcessTrusted() briefly returns false on fresh debug builds
+        if AXIsProcessTrusted() {
+            startMonitoring()
+        } else {
+            // Not trusted yet — request and poll
             requestAccessibilityPermission()
-
-            // Poll for permission grant
-            Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
+            Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] timer in
                 if AXIsProcessTrusted() {
-                    logger.info("Accessibility permission granted!")
+                    logger.info("Accessibility permission granted")
                     timer.invalidate()
                     MainActor.assumeIsolated {
                         self?.startMonitoring()
                     }
                 }
             }
-        } else {
-            logger.info("Accessibility permission already granted")
-            startMonitoring()
         }
-
-        setupMenuBar()
     }
 
     private func setupMenuBar() {

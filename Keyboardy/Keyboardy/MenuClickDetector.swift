@@ -74,15 +74,11 @@ final class MenuClickDetector {
     /// since the user can navigate to different pages without switching apps.
     private func checkBrowserURL(for app: NSRunningApplication) {
         guard let url = browserURLDetector.getActiveURL(for: app) else {
-            if lastDetectedWebApp != nil {
-                logger.info("Browser active but could not read URL")
-            }
             lastDetectedWebApp = nil
             lastDetectedURL = nil
             return
         }
 
-        // Only log if URL changed
         guard url != lastDetectedURL else { return }
         lastDetectedURL = url
 
@@ -93,7 +89,6 @@ final class MenuClickDetector {
             print("URL: \(url)")
             print("Available shortcuts (\(match.shortcuts.count)):")
 
-            // Group by category
             let grouped = Dictionary(grouping: match.shortcuts, by: { $0.category })
             for (category, shortcuts) in grouped.sorted(by: { $0.key < $1.key }) {
                 print("  [\(category)]")
@@ -103,15 +98,13 @@ final class MenuClickDetector {
             }
             print("")
         } else {
-            if lastDetectedWebApp != nil {
-                logger.info("No web app match for URL: \(url)")
-                print("--- No web app shortcuts for: \(url) ---")
-            }
             lastDetectedWebApp = nil
         }
     }
 
     // MARK: - CGEvent Tap
+
+    private var retryCount = 0
 
     private func startEventTap() {
         let eventMask: CGEventMask = (1 << CGEventType.leftMouseDown.rawValue)
@@ -129,7 +122,17 @@ final class MenuClickDetector {
             },
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
-            logger.error("Failed to create CGEvent tap. Is Accessibility permission granted?")
+            retryCount += 1
+            if retryCount <= 10 {
+                logger.info("CGEvent tap not ready, retrying in 0.5s (attempt \(self.retryCount))")
+                let count = retryCount
+                Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak self] _ in
+                    _ = count
+                    self?.startEventTap()
+                }
+            } else {
+                logger.error("Failed to create CGEvent tap after \(self.retryCount) attempts. Is Accessibility permission granted?")
+            }
             return
         }
 

@@ -4,10 +4,13 @@ import os
 private let logger = Logger(subsystem: "com.keyboardy.spike", category: "BrowserURL")
 
 /// Detects the active URL from the frontmost browser tab.
-/// Uses AppleScript for Safari and Chromium-based browsers,
-/// falls back to AXUIElement for unsupported browsers.
+///
+/// Strategy per browser type:
+/// - Safari: AppleScript (`URL of current tab of front window`)
+/// - Chromium (Chrome, Arc, Edge, etc.): AppleScript (`URL of active tab of front window`)
+/// - Firefox/Zen: AXUIElement fallback (read address bar text via Accessibility)
 final class BrowserURLDetector {
-    /// Known browser bundle IDs and their AppleScript application names
+    /// Chromium-based browsers and their AppleScript application names
     private static let chromiumBrowsers: [String: String] = [
         "com.google.Chrome": "Google Chrome",
         "com.google.Chrome.canary": "Google Chrome Canary",
@@ -18,6 +21,13 @@ final class BrowserURLDetector {
         "com.operasoftware.Opera": "Opera",
     ]
 
+    /// Firefox-based browsers (no AppleScript support, use AX fallback)
+    private static let firefoxBased: Set<String> = [
+        "org.mozilla.firefox",
+        "org.mozilla.firefoxdeveloperedition",
+        "app.zen-browser.zen",
+    ]
+
     private static let safariBundleID = "com.apple.Safari"
     private static let safariTechPreviewBundleID = "com.apple.SafariTechnologyPreview"
 
@@ -26,103 +36,109 @@ final class BrowserURLDetector {
         var ids = Set(chromiumBrowsers.keys)
         ids.insert(safariBundleID)
         ids.insert(safariTechPreviewBundleID)
-        // Firefox doesn't have good AppleScript support; we'll use AX fallback
-        ids.insert("org.mozilla.firefox")
-        ids.insert("org.mozilla.firefoxdeveloperedition")
+        ids.formUnion(firefoxBased)
         return ids
     }
 
-    /// Check if the given app is a recognized browser
     static func isBrowser(bundleID: String) -> Bool {
         browserBundleIDs.contains(bundleID)
     }
 
     /// Get the active tab URL from the frontmost browser.
-    /// Returns nil if the app is not a browser or URL cannot be determined.
     func getActiveURL(for app: NSRunningApplication) -> String? {
         guard let bundleID = app.bundleIdentifier else { return nil }
 
+        // Safari
         if bundleID == Self.safariBundleID || bundleID == Self.safariTechPreviewBundleID {
-            return getSafariURL(appName: app.localizedName ?? "Safari")
-        } else if let chromiumName = Self.chromiumBrowsers[bundleID] {
-            return getChromiumURL(appName: chromiumName)
-        } else if bundleID.contains("firefox") {
-            return getFirefoxURL(app: app)
+            return getAppleScriptURL(script: """
+                tell application "\(app.localizedName ?? "Safari")"
+                    if (count of windows) > 0 then
+                        return URL of current tab of front window
+                    end if
+                end tell
+                """)
+        }
+
+        // Chromium-based: AppleScript is reliable and doesn't require address bar focus
+        if let chromiumName = Self.chromiumBrowsers[bundleID] {
+            return getAppleScriptURL(script: """
+                tell application "\(chromiumName)"
+                    if (count of windows) > 0 then
+                        return URL of active tab of front window
+                    end if
+                end tell
+                """)
+        }
+
+        // Firefox/Zen: no AppleScript support, read address bar via AX
+        if Self.firefoxBased.contains(bundleID) {
+            return getURLViaAccessibility(app: app)
         }
 
         return nil
     }
 
-    // MARK: - Safari (AppleScript)
+    // MARK: - AppleScript
 
-    private func getSafariURL(appName: String) -> String? {
-        let script = """
-        tell application "\(appName)"
-            if (count of windows) > 0 then
-                return URL of current tab of front window
-            end if
-        end tell
-        """
-        return runAppleScript(script)
+    private func getAppleScriptURL(script source: String) -> String? {
+        let script = NSAppleScript(source: source)
+        var error: NSDictionary?
+        let result = script?.executeAndReturnError(&error)
+
+        if let error = error {
+            let code = error["NSAppleScriptErrorNumber"] as? Int ?? 0
+            if code == -1743 {
+                print("[BrowserURL] Automation permission denied. Grant access in System Settings > Privacy & Security > Automation.")
+            } else {
+                print("[BrowserURL] AppleScript error (\(code)): \(error["NSAppleScriptErrorBriefMessage"] ?? error)")
+            }
+            return nil
+        }
+
+        guard let url = result?.stringValue, !url.isEmpty else {
+            return nil
+        }
+        return url
     }
 
-    // MARK: - Chromium-based browsers (AppleScript)
+    // MARK: - AXUIElement fallback (Firefox/Zen)
 
-    /// All Chromium-based browsers support the same AppleScript interface
-    private func getChromiumURL(appName: String) -> String? {
-        let script = """
-        tell application "\(appName)"
-            if (count of windows) > 0 then
-                return URL of active tab of front window
-            end if
-        end tell
-        """
-        return runAppleScript(script)
-    }
-
-    // MARK: - Firefox (AXUIElement fallback)
-
-    /// Firefox doesn't support AppleScript well.
-    /// Fallback: read the address bar text via AXUIElement.
-    private func getFirefoxURL(app: NSRunningApplication) -> String? {
+    private func getURLViaAccessibility(app: NSRunningApplication) -> String? {
         let appElement = AXUIElementCreateApplication(app.processIdentifier)
 
-        // Get the focused window
         var windowRef: CFTypeRef?
         guard AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &windowRef) == .success else {
+            print("[BrowserURL] Could not get focused window for \(app.localizedName ?? "?")")
             return nil
         }
         let window = windowRef as! AXUIElement
 
-        // Find the URL bar — look for a text field with role AXTextField that contains a URL-like string
-        // Firefox's address bar is typically one of the first text fields in the window
         return findURLInElement(window, depth: 0)
     }
 
-    /// Recursively search for a text field that looks like a URL bar (max depth to avoid perf issues)
+    /// Recursively search for a text field that looks like a URL bar.
+    /// Skips AXWebArea nodes to avoid scanning page content.
     private func findURLInElement(_ element: AXUIElement, depth: Int) -> String? {
-        guard depth < 6 else { return nil }
+        guard depth < 12 else { return nil }
 
         var roleRef: CFTypeRef?
         AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &roleRef)
         let role = roleRef as? String
 
-        // Check if this is a text field with a URL-like value
+        // Skip web page content entirely
+        if role == "AXWebArea" { return nil }
+
+        // Check text fields and combo boxes for URL-like values
         if role == kAXTextFieldRole as String || role == "AXComboBox" {
             var valueRef: CFTypeRef?
             if AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &valueRef) == .success,
-               let value = valueRef as? String,
-               (value.hasPrefix("http") || value.hasPrefix("www.") || value.contains(".com") || value.contains(".org")) {
-                // Normalize — add https:// if missing
-                if value.hasPrefix("http") {
-                    return value
-                } else {
-                    return "https://\(value)"
+               let value = valueRef as? String, !value.isEmpty {
+                if let url = normalizeURLValue(value) {
+                    return url
                 }
             }
         }
 
-        // Recurse into children
         var childrenRef: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &childrenRef) == .success,
               let children = childrenRef as? [AXUIElement] else {
@@ -138,18 +154,20 @@ final class BrowserURLDetector {
         return nil
     }
 
-    // MARK: - AppleScript Execution
+    /// Normalize a text value into a URL if it looks like one.
+    private func normalizeURLValue(_ value: String) -> String? {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
 
-    private func runAppleScript(_ source: String) -> String? {
-        let script = NSAppleScript(source: source)
-        var error: NSDictionary?
-        let result = script?.executeAndReturnError(&error)
-
-        if let error = error {
-            logger.debug("AppleScript error: \(error)")
-            return nil
+        if trimmed.hasPrefix("http://") || trimmed.hasPrefix("https://") {
+            return trimmed
         }
 
-        return result?.stringValue
+        // Looks like a bare domain (contains a dot, no spaces)
+        if trimmed.contains(".") && !trimmed.contains(" ") {
+            return "https://\(trimmed)"
+        }
+
+        return nil
     }
 }

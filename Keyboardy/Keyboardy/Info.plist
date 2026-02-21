@@ -6,5 +6,7 @@
 	<true/>
 	<key>NSAccessibilityUsageDescription</key>
 	<string>Keyboardy needs Accessibility access to read menu bar shortcuts and detect mouse clicks on menu items.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Keyboardy needs Automation access to detect the active browser tab URL for web app shortcut suggestions.</string>
 </dict>
 </plist>
