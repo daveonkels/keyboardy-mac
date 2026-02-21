@@ -42,6 +42,43 @@ final class BehaviorTracker {
         return action
     }
 
+    /// Record a web app button/link click. Returns the updated ShortcutAction.
+    /// Uses a synthetic menuPath with [WebApp:name] prefix to avoid collisions with native paths.
+    /// shortcutModifiers = -1 is a sentinel value indicating a web app shortcut.
+    func recordWebAppClick(
+        actionName: String,
+        webAppName: String,
+        shortcutDisplay: String,
+        appBundleID: String,
+        appName: String
+    ) -> ShortcutAction {
+        let trackedApp = findOrCreateApp(bundleID: appBundleID, displayName: appName)
+        let menuPath = "[WebApp:\(webAppName)] \(actionName)"
+        let action = findOrCreateAction(
+            actionName: actionName,
+            menuPath: menuPath,
+            shortcutKey: shortcutDisplay,
+            shortcutModifiers: -1,
+            app: trackedApp
+        )
+
+        action.mouseClickCount += 1
+
+        let event = ActionEvent(eventType: "mouse_web")
+        event.action = action
+        event.app = trackedApp
+        modelContext.insert(event)
+
+        do {
+            try modelContext.save()
+        } catch {
+            logger.error("Failed to save: \(error.localizedDescription)")
+        }
+
+        logger.debug("[\(webAppName)] \(actionName) — web click #\(action.mouseClickCount)")
+        return action
+    }
+
     // MARK: - Private
 
     private func findOrCreateApp(bundleID: String, displayName: String) -> TrackedApp {

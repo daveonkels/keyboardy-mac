@@ -4,6 +4,14 @@ import os
 
 private let logger = Logger(subsystem: "com.keyboardy.spike", category: "Accessibility")
 
+/// Information about a clicked web element, extracted via Accessibility API.
+struct WebElementInfo: Sendable {
+    let label: String       // Best AX label found
+    let role: String        // AX role (e.g., "AXButton")
+    let appBundleID: String
+    let appName: String
+}
+
 /// Information about a clicked menu item, extracted via Accessibility API.
 struct MenuItemInfo: Sendable {
     let actionName: String
@@ -42,7 +50,106 @@ final class AccessibilityService: @unchecked Sendable {
         return extractMenuItemInfo(from: menuItem, appBundleID: appBundleID, appName: appName)
     }
 
-    // MARK: - Private
+    // MARK: - Web Element Identification
+
+    /// Interactive AX roles that indicate a clickable web element.
+    private static let interactiveRoles: Set<String> = [
+        "AXButton", "AXLink", "AXMenuItem", "AXPopUpButton",
+        "AXCheckBox", "AXRadioButton", "AXTab",
+    ]
+
+    /// Identify an interactive web element under the given screen position.
+    /// Returns nil if the element is not interactive or has no useful label.
+    func identifyWebElement(at point: CGPoint, appBundleID: String, appName: String) -> WebElementInfo? {
+        var element: AXUIElement?
+        let result = AXUIElementCopyElementAtPosition(
+            AXUIElementCreateSystemWide(),
+            Float(point.x),
+            Float(point.y),
+            &element
+        )
+
+        guard result == .success, let element else { return nil }
+
+        // Check if the element itself is interactive
+        if let role = axRole(of: element), Self.interactiveRoles.contains(role) {
+            if let label = extractLabel(from: element), !label.isEmpty {
+                return WebElementInfo(label: label, role: role, appBundleID: appBundleID, appName: appName)
+            }
+        }
+
+        // Walk up max 3 parents looking for an interactive ancestor (e.g., clicking text inside a button)
+        var current = element
+        for _ in 0..<3 {
+            var parentRef: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(current, kAXParentAttribute as CFString, &parentRef) == .success else {
+                break
+            }
+            let parent = parentRef as! AXUIElement
+
+            if let role = axRole(of: parent), Self.interactiveRoles.contains(role) {
+                if let label = extractLabel(from: parent), !label.isEmpty {
+                    return WebElementInfo(label: label, role: role, appBundleID: appBundleID, appName: appName)
+                }
+            }
+            current = parent
+        }
+
+        return nil
+    }
+
+    /// Extract the best available label from an AX element.
+    /// Priority: description (aria-label) > title > value > first static text child.
+    private func extractLabel(from element: AXUIElement) -> String? {
+        // 1. kAXDescriptionAttribute — maps to aria-label, most reliable for web
+        var descRef: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXDescriptionAttribute as CFString, &descRef) == .success,
+           let desc = descRef as? String, !desc.isEmpty {
+            return desc
+        }
+
+        // 2. kAXTitleAttribute
+        var titleRef: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXTitleAttribute as CFString, &titleRef) == .success,
+           let title = titleRef as? String, !title.isEmpty {
+            return title
+        }
+
+        // 3. kAXValueAttribute (for text-like roles)
+        var valueRef: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &valueRef) == .success,
+           let value = valueRef as? String, !value.isEmpty {
+            return value
+        }
+
+        // 4. First AXStaticText child's value (button text content)
+        var childrenRef: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &childrenRef) == .success,
+           let children = childrenRef as? [AXUIElement] {
+            for child in children {
+                if axRole(of: child) == "AXStaticText" {
+                    var childValueRef: CFTypeRef?
+                    if AXUIElementCopyAttributeValue(child, kAXValueAttribute as CFString, &childValueRef) == .success,
+                       let childValue = childValueRef as? String, !childValue.isEmpty {
+                        return childValue
+                    }
+                }
+            }
+        }
+
+        return nil
+    }
+
+    /// Helper to read the AX role of an element.
+    private func axRole(of element: AXUIElement) -> String? {
+        var roleRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &roleRef) == .success else {
+            return nil
+        }
+        return roleRef as? String
+    }
+
+    // MARK: - Private (Menu Items)
 
     private func findMenuItem(from element: AXUIElement) -> AXUIElement? {
         var current: AXUIElement? = element

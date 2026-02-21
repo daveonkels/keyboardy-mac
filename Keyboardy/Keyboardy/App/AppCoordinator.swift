@@ -18,6 +18,7 @@ final class AppCoordinator {
     private let hudPresenter: HUDPresenter
     private let browserURLDetector = BrowserURLDetector()
     private let webAppDB = WebAppShortcutDatabase.shared
+    private let webElementMatcher = WebElementMatcher()
 
     private var lastDetectedWebApp: String?
     private var lastDetectedURL: String?
@@ -41,6 +42,10 @@ final class AppCoordinator {
     func start() {
         eventMonitorService.onMenuItemIdentified = { [weak self] info in
             self?.handleIdentifiedClick(info)
+        }
+
+        eventMonitorService.onWebElementIdentified = { [weak self] webInfo in
+            self?.handleWebElementClick(webInfo)
         }
 
         eventMonitorService.onMouseDown = { [weak self] in
@@ -72,6 +77,38 @@ final class AppCoordinator {
 
         if thresholdEngine.evaluate(action: action) {
             hudPresenter.show(actionName: info.actionName, shortcut: shortcutDisplay)
+        }
+    }
+
+    // MARK: - Web Element Handling
+
+    private func handleWebElementClick(_ webInfo: WebElementInfo) {
+        // Only match if we've detected a recognized web app
+        guard let webAppName = lastDetectedWebApp,
+              let webApp = webAppDB.match(url: lastDetectedURL ?? "") else {
+            return
+        }
+
+        guard let matchResult = webElementMatcher.match(webInfo.label, in: webApp.shortcuts) else {
+            logger.debug("[\(webAppName)] Web click: '\(webInfo.label)' (\(webInfo.role)) — no match")
+            return
+        }
+
+        let shortcutDisplay = matchResult.shortcut.shortcut
+        let actionName = matchResult.shortcut.actionName
+        logger.info("[\(webAppName)] Web click: '\(webInfo.label)' matched '\(actionName)' — shortcut: \(shortcutDisplay)")
+        print("[\(webAppName)] Web click: '\(webInfo.label)' matched '\(actionName)' — shortcut: \(shortcutDisplay)")
+
+        let action = behaviorTracker.recordWebAppClick(
+            actionName: actionName,
+            webAppName: webAppName,
+            shortcutDisplay: shortcutDisplay,
+            appBundleID: webInfo.appBundleID,
+            appName: webInfo.appName
+        )
+
+        if thresholdEngine.evaluate(action: action) {
+            hudPresenter.show(actionName: actionName, shortcut: shortcutDisplay)
         }
     }
 

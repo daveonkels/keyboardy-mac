@@ -16,6 +16,9 @@ final class EventMonitorService: @unchecked Sendable {
     /// Called on @MainActor when a menu item click is identified.
     nonisolated(unsafe) var onMenuItemIdentified: (@MainActor @Sendable (MenuItemInfo) -> Void)?
 
+    /// Called on @MainActor when a web element click is identified in a browser.
+    nonisolated(unsafe) var onWebElementIdentified: (@MainActor @Sendable (WebElementInfo) -> Void)?
+
     /// Called on @MainActor on every mouse down (for browser URL re-checking).
     nonisolated(unsafe) var onMouseDown: (@MainActor @Sendable () -> Void)?
 
@@ -86,6 +89,16 @@ final class EventMonitorService: @unchecked Sendable {
             let callback = onMenuItemIdentified
             Task { @MainActor in
                 callback?(info)
+            }
+        } else if BrowserURLDetector.isBrowser(bundleID: appBundleID) {
+            // Not a native menu item, but we're in a browser — try web element identification
+            if let webInfo = accessibilityService.identifyWebElement(
+                at: location, appBundleID: appBundleID, appName: appName
+            ) {
+                let callback = onWebElementIdentified
+                Task { @MainActor in
+                    callback?(webInfo)
+                }
             }
         }
 

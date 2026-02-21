@@ -25,4 +25,13 @@ final class ShortcutAction {
     var keyCombo: KeyCombo {
         KeyCombo(key: shortcutKey, axModifiers: shortcutModifiers)
     }
+
+    /// True when this action represents a web app shortcut (sentinel modifier = -1).
+    var isWebAppShortcut: Bool { shortcutModifiers == -1 }
+
+    /// Human-readable shortcut string. For web shortcuts, returns the raw shortcutKey
+    /// (e.g., "C", "⌘Return"). For native shortcuts, returns the KeyCombo display string.
+    var displayShortcut: String {
+        isWebAppShortcut ? shortcutKey : keyCombo.displayString
+    }
 }
