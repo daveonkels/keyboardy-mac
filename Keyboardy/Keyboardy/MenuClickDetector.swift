@@ -12,14 +12,17 @@ private let logger = Logger(subsystem: "com.keyboardy.spike", category: "MenuCli
 /// 3. Walk up the element hierarchy to find a menu item
 /// 4. Extract the keyboard shortcut from the menu item's AX attributes
 ///
-/// Alternative approach (more reliable):
-/// When an app becomes active, scan its entire menu bar and cache all shortcuts.
-/// Then use NSEvent global monitor to detect when a menu closes (meaning user selected something).
-/// Compare with the cached shortcuts to identify what was selected.
+/// For browsers: detect the active URL and match against a curated web app shortcut database.
 final class MenuClickDetector {
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var menuBarScanner: MenuBarScanner
+    private let browserURLDetector = BrowserURLDetector()
+    private let webAppDB = WebAppShortcutDatabase.shared
+
+    /// Tracks the last detected web app to avoid re-printing on every app switch
+    private var lastDetectedWebApp: String?
+    private var lastDetectedURL: String?
 
     init() {
         self.menuBarScanner = MenuBarScanner()
@@ -31,13 +34,14 @@ final class MenuClickDetector {
 
         // Scan the currently active app immediately
         if let frontApp = NSWorkspace.shared.frontmostApplication {
-            menuBarScanner.scanMenuBar(for: frontApp)
+            handleAppActivation(frontApp)
         }
     }
 
     // MARK: - App Activation Observer
 
     /// When the user switches apps, scan the new app's menu bar for shortcuts.
+    /// If it's a browser, also check the URL for web app shortcuts.
     private func startAppActivationObserver() {
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification,
@@ -47,19 +51,71 @@ final class MenuClickDetector {
             guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else {
                 return
             }
-            self?.menuBarScanner.scanMenuBar(for: app)
+            self?.handleAppActivation(app)
+        }
+    }
+
+    private func handleAppActivation(_ app: NSRunningApplication) {
+        // Always scan the menu bar for native shortcuts
+        menuBarScanner.scanMenuBar(for: app)
+
+        // If it's a browser, also check for web app shortcuts
+        guard let bundleID = app.bundleIdentifier,
+              BrowserURLDetector.isBrowser(bundleID: bundleID) else {
+            lastDetectedWebApp = nil
+            lastDetectedURL = nil
+            return
+        }
+
+        checkBrowserURL(for: app)
+    }
+
+    /// Poll the browser URL periodically while a browser is active,
+    /// since the user can navigate to different pages without switching apps.
+    private func checkBrowserURL(for app: NSRunningApplication) {
+        guard let url = browserURLDetector.getActiveURL(for: app) else {
+            if lastDetectedWebApp != nil {
+                logger.info("Browser active but could not read URL")
+            }
+            lastDetectedWebApp = nil
+            lastDetectedURL = nil
+            return
+        }
+
+        // Only log if URL changed
+        guard url != lastDetectedURL else { return }
+        lastDetectedURL = url
+
+        if let match = webAppDB.match(url: url) {
+            lastDetectedWebApp = match.name
+            logger.info("Web app detected: \(match.name) (\(url))")
+            print("\n=== Web App Detected: \(match.name) ===")
+            print("URL: \(url)")
+            print("Available shortcuts (\(match.shortcuts.count)):")
+
+            // Group by category
+            let grouped = Dictionary(grouping: match.shortcuts, by: { $0.category })
+            for (category, shortcuts) in grouped.sorted(by: { $0.key < $1.key }) {
+                print("  [\(category)]")
+                for s in shortcuts {
+                    print("    \(s.shortcut.padding(toLength: 16, withPad: " ", startingAt: 0)) \(s.actionName)")
+                }
+            }
+            print("")
+        } else {
+            if lastDetectedWebApp != nil {
+                logger.info("No web app match for URL: \(url)")
+                print("--- No web app shortcuts for: \(url) ---")
+            }
+            lastDetectedWebApp = nil
         }
     }
 
     // MARK: - CGEvent Tap
 
     private func startEventTap() {
-        // We listen for left mouse down events.
-        // The callback will check if the click target is a menu item.
         let eventMask: CGEventMask = (1 << CGEventType.leftMouseDown.rawValue)
 
-        // Create the event tap. We use a passive listener (.listenOnly) since we don't need
-        // to modify events, just observe them.
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
@@ -79,7 +135,6 @@ final class MenuClickDetector {
 
         self.eventTap = tap
 
-        // Add the tap to the run loop
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
         self.runLoopSource = source
         CFRunLoopAddSource(CFRunLoopGetCurrent(), source, .commonModes)
@@ -93,7 +148,6 @@ final class MenuClickDetector {
     private func handleMouseDown(event: CGEvent) {
         let location = event.location
 
-        // Get the AXUIElement at the click location
         var element: AXUIElement?
         let result = AXUIElementCopyElementAtPosition(
             AXUIElementCreateSystemWide(),
@@ -108,17 +162,23 @@ final class MenuClickDetector {
 
         // Check if this element (or a parent) is a menu item
         checkForMenuItem(element: element, clickLocation: location)
+
+        // If a browser is active, re-check the URL on each click
+        // (user may have navigated to a new page)
+        if let frontApp = NSWorkspace.shared.frontmostApplication,
+           let bundleID = frontApp.bundleIdentifier,
+           BrowserURLDetector.isBrowser(bundleID: bundleID) {
+            checkBrowserURL(for: frontApp)
+        }
     }
 
     /// Walk the element and its parents to find a menu item with a keyboard shortcut.
     private func checkForMenuItem(element: AXUIElement, clickLocation: CGPoint) {
         var current: AXUIElement? = element
 
-        // Walk up the hierarchy (max 5 levels to avoid infinite loops)
         for _ in 0..<5 {
             guard let el = current else { break }
 
-            // Get the role of this element
             var roleRef: CFTypeRef?
             let roleResult = AXUIElementCopyAttributeValue(el, kAXRoleAttribute as CFString, &roleRef)
 
@@ -129,7 +189,6 @@ final class MenuClickDetector {
                 }
             }
 
-            // Move to parent
             var parentRef: CFTypeRef?
             let parentResult = AXUIElementCopyAttributeValue(el, kAXParentAttribute as CFString, &parentRef)
             if parentResult == .success {
@@ -142,15 +201,12 @@ final class MenuClickDetector {
 
     /// Extract information from a clicked menu item.
     private func handleMenuItemClick(menuItem: AXUIElement) {
-        // Get the menu item title
         var titleRef: CFTypeRef?
         AXUIElementCopyAttributeValue(menuItem, kAXTitleAttribute as CFString, &titleRef)
         let title = (titleRef as? String) ?? "<unknown>"
 
-        // Skip separators and empty items
         if title.isEmpty || title == "separator" { return }
 
-        // Get the keyboard shortcut character
         var cmdCharRef: CFTypeRef?
         let cmdCharResult = AXUIElementCopyAttributeValue(
             menuItem,
@@ -158,7 +214,6 @@ final class MenuClickDetector {
             &cmdCharRef
         )
 
-        // Get the modifier keys
         var cmdModifiersRef: CFTypeRef?
         let cmdModResult = AXUIElementCopyAttributeValue(
             menuItem,
@@ -166,10 +221,7 @@ final class MenuClickDetector {
             &cmdModifiersRef
         )
 
-        // Get the menu path by walking up the menu hierarchy
         let menuPath = getMenuPath(for: menuItem)
-
-        // Get the active app name
         let appName = NSWorkspace.shared.frontmostApplication?.localizedName ?? "<unknown app>"
 
         if cmdCharResult == .success, let cmdChar = cmdCharRef as? String, !cmdChar.isEmpty {
@@ -184,39 +236,33 @@ final class MenuClickDetector {
         }
     }
 
-    /// Walk up the menu hierarchy to build the full path: "Edit > Find > Find and Replace"
+    /// Walk up the menu hierarchy to build the full path.
     private func getMenuPath(for menuItem: AXUIElement) -> String {
         var path: [String] = []
 
-        // Get this item's title
         var titleRef: CFTypeRef?
         AXUIElementCopyAttributeValue(menuItem, kAXTitleAttribute as CFString, &titleRef)
         if let title = titleRef as? String, !title.isEmpty {
             path.append(title)
         }
 
-        // Walk up: menuItem -> menu -> menuBarItem -> menu -> menuBarItem ...
         var current: AXUIElement = menuItem
         for _ in 0..<10 {
-            // Get parent (the menu container)
             var parentRef: CFTypeRef?
             guard AXUIElementCopyAttributeValue(current, kAXParentAttribute as CFString, &parentRef) == .success else {
                 break
             }
             let parent = parentRef as! AXUIElement
 
-            // Check if parent is a menu
             var roleRef: CFTypeRef?
             AXUIElementCopyAttributeValue(parent, kAXRoleAttribute as CFString, &roleRef)
             let role = roleRef as? String
 
             if role == kAXMenuBarRole as String {
-                // Reached the menu bar, stop
                 break
             }
 
             if role == kAXMenuRole as String {
-                // Get the parent of the menu (the menu bar item or parent menu item)
                 var menuParentRef: CFTypeRef?
                 guard AXUIElementCopyAttributeValue(parent, kAXParentAttribute as CFString, &menuParentRef) == .success else {
                     break
@@ -239,24 +285,12 @@ final class MenuClickDetector {
     }
 
     /// Format a shortcut from AX attributes into a human-readable string like "⌘⇧H"
-    ///
-    /// AX modifier flags:
-    /// - kAXMenuItemCmdModifierShift   = 1 << 0
-    /// - kAXMenuItemCmdModifierOption  = 1 << 1
-    /// - kAXMenuItemCmdModifierControl = 1 << 2
-    /// - kAXMenuItemCmdModifierNoCommand = 1 << 3
     private func formatShortcut(char: String, axModifiers: Int) -> String {
         var parts: [String] = []
-
-        // Control
-        if axModifiers & (1 << 2) != 0 { parts.append("\u{2303}") } // ⌃
-        // Option
-        if axModifiers & (1 << 1) != 0 { parts.append("\u{2325}") } // ⌥
-        // Shift
-        if axModifiers & (1 << 0) != 0 { parts.append("\u{21E7}") } // ⇧
-        // Command (default unless NoCommand flag is set)
-        if axModifiers & (1 << 3) == 0 { parts.append("\u{2318}") } // ⌘
-
+        if axModifiers & (1 << 2) != 0 { parts.append("\u{2303}") }
+        if axModifiers & (1 << 1) != 0 { parts.append("\u{2325}") }
+        if axModifiers & (1 << 0) != 0 { parts.append("\u{21E7}") }
+        if axModifiers & (1 << 3) == 0 { parts.append("\u{2318}") }
         parts.append(char.uppercased())
         return parts.joined()
     }

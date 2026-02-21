@@ -11,6 +11,8 @@
 		AA000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000002; };
 		AA000003 /* MenuClickDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000003; };
 		AA000004 /* MenuBarScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000004; };
+		AA000005 /* BrowserURLDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000007; };
+		AA000006 /* WebAppShortcutDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000008; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,6 +22,8 @@
 		AB000004 /* MenuBarScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarScanner.swift; sourceTree = "<group>"; };
 		AB000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AB000006 /* Keyboardy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keyboardy.entitlements; sourceTree = "<group>"; };
+		AB000007 /* BrowserURLDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserURLDetector.swift; sourceTree = "<group>"; };
+		AB000008 /* WebAppShortcutDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebAppShortcutDatabase.swift; sourceTree = "<group>"; };
 		AB000010 /* Keyboardy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Keyboardy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -49,6 +53,8 @@
 				AB000002 /* AppDelegate.swift */,
 				AB000003 /* MenuClickDetector.swift */,
 				AB000004 /* MenuBarScanner.swift */,
+				AB000007 /* BrowserURLDetector.swift */,
+				AB000008 /* WebAppShortcutDatabase.swift */,
 				AB000005 /* Info.plist */,
 				AB000006 /* Keyboardy.entitlements */,
 			);
@@ -135,6 +141,8 @@
 				AA000002 /* AppDelegate.swift in Sources */,
 				AA000003 /* MenuClickDetector.swift in Sources */,
 				AA000004 /* MenuBarScanner.swift in Sources */,
+				AA000005 /* BrowserURLDetector.swift in Sources */,
+				AA000006 /* WebAppShortcutDatabase.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
