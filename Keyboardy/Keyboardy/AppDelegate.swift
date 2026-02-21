@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Always try to start immediately — permission may already be cached
         // even if AXIsProcessTrusted() briefly returns false on fresh debug builds
         if AXIsProcessTrusted() {
+            logger.info("Accessibility permission already granted")
             startMonitoring()
         } else {
             // Not trusted yet — request and poll

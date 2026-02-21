@@ -74,6 +74,9 @@ final class MenuClickDetector {
     /// since the user can navigate to different pages without switching apps.
     private func checkBrowserURL(for app: NSRunningApplication) {
         guard let url = browserURLDetector.getActiveURL(for: app) else {
+            if lastDetectedWebApp != nil {
+                logger.info("Browser active but could not read URL")
+            }
             lastDetectedWebApp = nil
             lastDetectedURL = nil
             return
@@ -81,6 +84,7 @@ final class MenuClickDetector {
 
         guard url != lastDetectedURL else { return }
         lastDetectedURL = url
+        logger.info("Browser URL: \(url)")
 
         if let match = webAppDB.match(url: url) {
             lastDetectedWebApp = match.name
@@ -98,6 +102,9 @@ final class MenuClickDetector {
             }
             print("")
         } else {
+            if lastDetectedWebApp != nil {
+                logger.info("No web app match for URL: \(url)")
+            }
             lastDetectedWebApp = nil
         }
     }
