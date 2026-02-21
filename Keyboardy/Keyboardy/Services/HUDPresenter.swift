@@ -11,23 +11,25 @@ final class HUDPresenter {
     private var dismissTimer: Timer?
 
     /// Show the HUD with the given action name and shortcut string.
-    /// Positions top-right of the main screen with 16pt padding.
-    /// Auto-dismisses after 3 seconds.
+    /// Position, scale, opacity, and duration are read from AppSettings.
     func show(actionName: String, shortcut: String) {
         dismiss()
 
-        let content = HUDContentView(actionName: actionName, shortcut: shortcut)
+        let scale = AppSettings.hudScale
+        let content = HUDContentView(actionName: actionName, shortcut: shortcut, scale: scale)
         let hostingView = NSHostingView(rootView: content)
         hostingView.setFrameSize(hostingView.fittingSize)
 
         let panel = HUDPanel(contentRect: NSRect(origin: .zero, size: hostingView.fittingSize))
         panel.contentView = hostingView
-        positionTopRight(panel)
+        panel.alphaValue = AppSettings.hudOpacity
+        positionPanel(panel)
         panel.orderFrontRegardless()
 
         self.panel = panel
 
-        dismissTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: false) { [weak self] _ in
+        let duration = AppSettings.hudDuration
+        dismissTimer = Timer.scheduledTimer(withTimeInterval: duration, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.dismiss()
             }
@@ -45,14 +47,36 @@ final class HUDPresenter {
 
     // MARK: - Private
 
-    private func positionTopRight(_ panel: HUDPanel) {
+    private func positionPanel(_ panel: HUDPanel) {
         guard let screen = NSScreen.main else { return }
         let screenFrame = screen.visibleFrame
         let panelSize = panel.frame.size
         let padding: CGFloat = 16
 
-        let x = screenFrame.maxX - panelSize.width - padding
-        let y = screenFrame.maxY - panelSize.height - padding
+        let x: CGFloat
+        let y: CGFloat
+
+        switch AppSettings.hudPosition {
+        case .topRight:
+            x = screenFrame.maxX - panelSize.width - padding
+            y = screenFrame.maxY - panelSize.height - padding
+        case .topCenter:
+            x = screenFrame.midX - panelSize.width / 2
+            y = screenFrame.maxY - panelSize.height - padding
+        case .topLeft:
+            x = screenFrame.minX + padding
+            y = screenFrame.maxY - panelSize.height - padding
+        case .center:
+            x = screenFrame.midX - panelSize.width / 2
+            y = screenFrame.midY - panelSize.height / 2
+        case .bottomRight:
+            x = screenFrame.maxX - panelSize.width - padding
+            y = screenFrame.minY + padding
+        case .bottomLeft:
+            x = screenFrame.minX + padding
+            y = screenFrame.minY + padding
+        }
+
         panel.setFrameOrigin(NSPoint(x: x, y: y))
     }
 }

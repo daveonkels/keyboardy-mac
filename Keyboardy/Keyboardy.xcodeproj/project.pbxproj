@@ -25,6 +25,9 @@
 		AA000021 /* HUDPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000021; };
 		AA000022 /* HUDContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000022; };
 		AA000023 /* WebElementMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000023; };
+		AA000030 /* HUDPosition.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000030; };
+		AA000031 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000031; };
+		AA000032 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000032; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +52,9 @@
 		AB000021 /* HUDPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDPanel.swift; sourceTree = "<group>"; };
 		AB000022 /* HUDContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDContentView.swift; sourceTree = "<group>"; };
 		AB000023 /* WebElementMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebElementMatcher.swift; sourceTree = "<group>"; };
+		AB000030 /* HUDPosition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDPosition.swift; sourceTree = "<group>"; };
+		AB000031 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		AB000032 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -97,6 +103,7 @@
 				AB000001 /* KeyboardyApp.swift */,
 				AB000002 /* AppDelegate.swift */,
 				AB000011 /* AppCoordinator.swift */,
+				AB000031 /* AppSettings.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -108,6 +115,7 @@
 				AB000013 /* TrackedApp.swift */,
 				AB000014 /* ShortcutAction.swift */,
 				AB000015 /* ActionEvent.swift */,
+				AB000030 /* HUDPosition.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -132,8 +140,17 @@
 			isa = PBXGroup;
 			children = (
 				AD000014 /* HUD */,
+				AD000015 /* Settings */,
 			);
 			path = Features;
+			sourceTree = "<group>";
+		};
+		AD000015 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				AB000032 /* SettingsView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		AD000014 /* HUD */ = {
@@ -231,6 +248,9 @@
 				AA000021 /* HUDPanel.swift in Sources */,
 				AA000022 /* HUDContentView.swift in Sources */,
 				AA000023 /* WebElementMatcher.swift in Sources */,
+				AA000030 /* HUDPosition.swift in Sources */,
+				AA000031 /* AppSettings.swift in Sources */,
+				AA000032 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

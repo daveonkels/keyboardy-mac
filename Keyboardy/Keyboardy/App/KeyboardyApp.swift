@@ -1,14 +1,23 @@
 import SwiftUI
-import SwiftData
 
 @main
 struct KeyboardyApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
-        Settings {
+        MenuBarExtra("Keyboardy", systemImage: "keyboard") {
             Text("Keyboardy")
-                .frame(width: 200, height: 100)
+            Divider()
+            SettingsLink()
+            Divider()
+            Button("Quit") {
+                NSApplication.shared.terminate(nil)
+            }
+            .keyboardShortcut("q")
+        }
+
+        Settings {
+            SettingsView()
         }
     }
 }

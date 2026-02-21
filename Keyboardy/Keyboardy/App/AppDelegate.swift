@@ -5,12 +5,11 @@ private let logger = Logger(subsystem: "com.keyboardy.spike", category: "AppDele
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var statusItem: NSStatusItem?
     private var coordinator: AppCoordinator?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppSettings.registerDefaults()
         logger.info("Keyboardy starting...")
-        setupMenuBar()
 
         if AXIsProcessTrusted() {
             logger.info("Accessibility permission already granted")
@@ -27,19 +26,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
-    }
-
-    private func setupMenuBar() {
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let button = statusItem?.button {
-            button.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: "Keyboardy")
-        }
-
-        let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "Keyboardy (check console for output)", action: nil, keyEquivalent: ""))
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
-        statusItem?.menu = menu
     }
 
     private nonisolated func requestAccessibilityPermission() {
