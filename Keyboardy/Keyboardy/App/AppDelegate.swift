@@ -6,19 +6,16 @@ private let logger = Logger(subsystem: "com.keyboardy.spike", category: "AppDele
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
-    private var menuClickDetector: MenuClickDetector?
+    private var coordinator: AppCoordinator?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        logger.info("Keyboardy spike starting...")
+        logger.info("Keyboardy starting...")
         setupMenuBar()
 
-        // Always try to start immediately — permission may already be cached
-        // even if AXIsProcessTrusted() briefly returns false on fresh debug builds
         if AXIsProcessTrusted() {
             logger.info("Accessibility permission already granted")
             startMonitoring()
         } else {
-            // Not trusted yet — request and poll
             requestAccessibilityPermission()
             Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] timer in
                 if AXIsProcessTrusted() {
@@ -39,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "Keyboardy Spike (check console for output)", action: nil, keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Keyboardy (check console for output)", action: nil, keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem?.menu = menu
@@ -52,7 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func startMonitoring() {
-        menuClickDetector = MenuClickDetector()
-        menuClickDetector?.start()
+        coordinator = AppCoordinator()
+        coordinator?.start()
     }
 }

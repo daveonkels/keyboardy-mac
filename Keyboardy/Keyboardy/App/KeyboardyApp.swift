@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 @main
 struct KeyboardyApp: App {
@@ -6,7 +7,7 @@ struct KeyboardyApp: App {
 
     var body: some Scene {
         Settings {
-            Text("Keyboardy Spike")
+            Text("Keyboardy")
                 .frame(width: 200, height: 100)
         }
     }

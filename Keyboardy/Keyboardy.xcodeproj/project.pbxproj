@@ -9,22 +9,44 @@
 /* Begin PBXBuildFile section */
 		AA000001 /* KeyboardyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000001; };
 		AA000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000002; };
-		AA000003 /* MenuClickDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000003; };
 		AA000004 /* MenuBarScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000004; };
 		AA000005 /* BrowserURLDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000007; };
 		AA000006 /* WebAppShortcutDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000008; };
+		AA000011 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000011; };
+		AA000012 /* KeyCombo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000012; };
+		AA000013 /* TrackedApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000013; };
+		AA000014 /* ShortcutAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000014; };
+		AA000015 /* ActionEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000015; };
+		AA000016 /* AccessibilityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000016; };
+		AA000017 /* EventMonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000017; };
+		AA000018 /* BehaviorTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000018; };
+		AA000019 /* ThresholdEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000019; };
+		AA000020 /* HUDPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000020; };
+		AA000021 /* HUDPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000021; };
+		AA000022 /* HUDContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000022; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		AB000001 /* KeyboardyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardyApp.swift; sourceTree = "<group>"; };
 		AB000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		AB000003 /* MenuClickDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuClickDetector.swift; sourceTree = "<group>"; };
 		AB000004 /* MenuBarScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarScanner.swift; sourceTree = "<group>"; };
 		AB000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AB000006 /* Keyboardy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keyboardy.entitlements; sourceTree = "<group>"; };
 		AB000007 /* BrowserURLDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserURLDetector.swift; sourceTree = "<group>"; };
 		AB000008 /* WebAppShortcutDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebAppShortcutDatabase.swift; sourceTree = "<group>"; };
 		AB000010 /* Keyboardy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Keyboardy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB000011 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
+		AB000012 /* KeyCombo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCombo.swift; sourceTree = "<group>"; };
+		AB000013 /* TrackedApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedApp.swift; sourceTree = "<group>"; };
+		AB000014 /* ShortcutAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutAction.swift; sourceTree = "<group>"; };
+		AB000015 /* ActionEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionEvent.swift; sourceTree = "<group>"; };
+		AB000016 /* AccessibilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityService.swift; sourceTree = "<group>"; };
+		AB000017 /* EventMonitorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventMonitorService.swift; sourceTree = "<group>"; };
+		AB000018 /* BehaviorTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BehaviorTracker.swift; sourceTree = "<group>"; };
+		AB000019 /* ThresholdEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThresholdEngine.swift; sourceTree = "<group>"; };
+		AB000020 /* HUDPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDPresenter.swift; sourceTree = "<group>"; };
+		AB000021 /* HUDPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDPanel.swift; sourceTree = "<group>"; };
+		AB000022 /* HUDContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDContentView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,12 +71,10 @@
 		AD000002 /* Keyboardy */ = {
 			isa = PBXGroup;
 			children = (
-				AB000001 /* KeyboardyApp.swift */,
-				AB000002 /* AppDelegate.swift */,
-				AB000003 /* MenuClickDetector.swift */,
-				AB000004 /* MenuBarScanner.swift */,
-				AB000007 /* BrowserURLDetector.swift */,
-				AB000008 /* WebAppShortcutDatabase.swift */,
+				AD000010 /* App */,
+				AD000011 /* Models */,
+				AD000012 /* Services */,
+				AD000013 /* Features */,
 				AB000005 /* Info.plist */,
 				AB000006 /* Keyboardy.entitlements */,
 			);
@@ -67,6 +87,59 @@
 				AB000010 /* Keyboardy.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		AD000010 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				AB000001 /* KeyboardyApp.swift */,
+				AB000002 /* AppDelegate.swift */,
+				AB000011 /* AppCoordinator.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		AD000011 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				AB000012 /* KeyCombo.swift */,
+				AB000013 /* TrackedApp.swift */,
+				AB000014 /* ShortcutAction.swift */,
+				AB000015 /* ActionEvent.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		AD000012 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				AB000016 /* AccessibilityService.swift */,
+				AB000017 /* EventMonitorService.swift */,
+				AB000018 /* BehaviorTracker.swift */,
+				AB000019 /* ThresholdEngine.swift */,
+				AB000020 /* HUDPresenter.swift */,
+				AB000004 /* MenuBarScanner.swift */,
+				AB000007 /* BrowserURLDetector.swift */,
+				AB000008 /* WebAppShortcutDatabase.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		AD000013 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				AD000014 /* HUD */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		AD000014 /* HUD */ = {
+			isa = PBXGroup;
+			children = (
+				AB000021 /* HUDPanel.swift */,
+				AB000022 /* HUDContentView.swift */,
+			);
+			path = HUD;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -139,10 +212,21 @@
 			files = (
 				AA000001 /* KeyboardyApp.swift in Sources */,
 				AA000002 /* AppDelegate.swift in Sources */,
-				AA000003 /* MenuClickDetector.swift in Sources */,
+				AA000011 /* AppCoordinator.swift in Sources */,
+				AA000012 /* KeyCombo.swift in Sources */,
+				AA000013 /* TrackedApp.swift in Sources */,
+				AA000014 /* ShortcutAction.swift in Sources */,
+				AA000015 /* ActionEvent.swift in Sources */,
+				AA000016 /* AccessibilityService.swift in Sources */,
+				AA000017 /* EventMonitorService.swift in Sources */,
+				AA000018 /* BehaviorTracker.swift in Sources */,
+				AA000019 /* ThresholdEngine.swift in Sources */,
+				AA000020 /* HUDPresenter.swift in Sources */,
 				AA000004 /* MenuBarScanner.swift in Sources */,
 				AA000005 /* BrowserURLDetector.swift in Sources */,
 				AA000006 /* WebAppShortcutDatabase.swift in Sources */,
+				AA000021 /* HUDPanel.swift in Sources */,
+				AA000022 /* HUDContentView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
