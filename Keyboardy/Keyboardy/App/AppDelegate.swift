@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppSettings.registerDefaults()
+        ManifestInstaller.installIfNeeded()
         logger.info("Keyboardy starting...")
 
         if AXIsProcessTrusted() {

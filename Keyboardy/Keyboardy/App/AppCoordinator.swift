@@ -16,6 +16,7 @@ final class AppCoordinator {
     private let behaviorTracker: BehaviorTracker
     private let thresholdEngine: ThresholdEngine
     private let hudPresenter: HUDPresenter
+    private let extensionBridge: ExtensionBridgeService
     private let browserURLDetector = BrowserURLDetector()
     private let webAppDB = WebAppShortcutDatabase.shared
     private let webElementMatcher = WebElementMatcher()
@@ -37,6 +38,7 @@ final class AppCoordinator {
         self.behaviorTracker = BehaviorTracker(modelContext: modelContext)
         self.thresholdEngine = ThresholdEngine()
         self.hudPresenter = HUDPresenter()
+        self.extensionBridge = ExtensionBridgeService()
     }
 
     func start() {
@@ -51,6 +53,15 @@ final class AppCoordinator {
         eventMonitorService.onMouseDown = { [weak self] in
             self?.checkBrowserOnClick()
         }
+
+        extensionBridge.onExtensionClick = { [weak self] clickInfo in
+            self?.handleExtensionClick(clickInfo)
+        }
+        extensionBridge.onConnectionChanged = { [weak self] connected in
+            self?.eventMonitorService.skipWebElementAX = connected
+            logger.info("Extension bridge connection changed: \(connected) — AX web path \(connected ? "disabled" : "enabled")")
+        }
+        extensionBridge.start()
 
         eventMonitorService.start()
         startAppActivationObserver()
@@ -90,7 +101,9 @@ final class AppCoordinator {
         }
 
         guard let matchResult = webElementMatcher.match(webInfo.label, in: webApp.shortcuts) else {
-            logger.debug("[\(webAppName)] Web click: '\(webInfo.label)' (\(webInfo.role)) — no match")
+            if webInfo.label.count <= 50 {
+                logger.debug("[\(webAppName)] Web click: '\(webInfo.label)' (\(webInfo.role)) — no match")
+            }
             return
         }
 
@@ -105,6 +118,60 @@ final class AppCoordinator {
             shortcutDisplay: shortcutDisplay,
             appBundleID: webInfo.appBundleID,
             appName: webInfo.appName
+        )
+
+        if thresholdEngine.evaluate(action: action) {
+            hudPresenter.show(actionName: actionName, shortcut: shortcutDisplay)
+        }
+    }
+
+    // MARK: - Extension Click Handling
+
+    private func handleExtensionClick(_ click: ExtensionClickInfo) {
+        // Match URL against WebAppShortcutDatabase
+        guard let webApp = webAppDB.match(url: click.url) else { return }
+
+        // Get browser info from frontmost app (the click just happened, browser is still frontmost)
+        let frontApp = NSWorkspace.shared.frontmostApplication
+        let appBundleID = frontApp?.bundleIdentifier ?? ""
+        let appName = frontApp?.localizedName ?? "<unknown>"
+
+        // Check for direct shortcut hints from DOM attributes first
+        if let hint = click.ariaKeyShortcuts ?? click.dataShortcut ?? click.accessKey {
+            logger.info("[\(webApp.name)] Extension click: '\(click.label)' — direct shortcut: \(hint)")
+            print("[\(webApp.name)] Extension click: '\(click.label)' — direct shortcut: \(hint)")
+
+            let action = behaviorTracker.recordWebAppClick(
+                actionName: click.label,
+                webAppName: webApp.name,
+                shortcutDisplay: hint,
+                appBundleID: appBundleID,
+                appName: appName
+            )
+
+            if thresholdEngine.evaluate(action: action) {
+                hudPresenter.show(actionName: click.label, shortcut: hint)
+            }
+            return
+        }
+
+        // Fall back to fuzzy match against shortcut database
+        guard let matchResult = webElementMatcher.match(click.label, in: webApp.shortcuts) else {
+            logger.debug("[\(webApp.name)] Extension click: '\(click.label)' (\(click.role)) — no match")
+            return
+        }
+
+        let shortcutDisplay = matchResult.shortcut.shortcut
+        let actionName = matchResult.shortcut.actionName
+        logger.info("[\(webApp.name)] Extension click: '\(click.label)' matched '\(actionName)' — shortcut: \(shortcutDisplay)")
+        print("[\(webApp.name)] Extension click: '\(click.label)' matched '\(actionName)' — shortcut: \(shortcutDisplay)")
+
+        let action = behaviorTracker.recordWebAppClick(
+            actionName: actionName,
+            webAppName: webApp.name,
+            shortcutDisplay: shortcutDisplay,
+            appBundleID: appBundleID,
+            appName: appName
         )
 
         if thresholdEngine.evaluate(action: action) {

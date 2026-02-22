@@ -22,6 +22,9 @@ final class EventMonitorService: @unchecked Sendable {
     /// Called on @MainActor on every mouse down (for browser URL re-checking).
     nonisolated(unsafe) var onMouseDown: (@MainActor @Sendable () -> Void)?
 
+    /// When true, skip AX-based web element identification (extension provides better data).
+    nonisolated(unsafe) var skipWebElementAX: Bool = false
+
     init(accessibilityService: AccessibilityService) {
         self.accessibilityService = accessibilityService
     }
@@ -90,7 +93,7 @@ final class EventMonitorService: @unchecked Sendable {
             Task { @MainActor in
                 callback?(info)
             }
-        } else if BrowserURLDetector.isBrowser(bundleID: appBundleID) {
+        } else if BrowserURLDetector.isBrowser(bundleID: appBundleID) && !skipWebElementAX {
             // Not a native menu item, but we're in a browser — try web element identification
             if let webInfo = accessibilityService.identifyWebElement(
                 at: location, appBundleID: appBundleID, appName: appName

@@ -104,9 +104,13 @@ final class WebAppShortcutDatabase: Sendable {
 
             // Navigation
             WebAppShortcut(actionName: "Go to Inbox", shortcut: "G then I", category: "Navigation"),
+            WebAppShortcut(actionName: "Inbox", shortcut: "G then I", category: "Navigation"),
             WebAppShortcut(actionName: "Go to Starred", shortcut: "G then S", category: "Navigation"),
+            WebAppShortcut(actionName: "Starred", shortcut: "G then S", category: "Navigation"),
             WebAppShortcut(actionName: "Go to Sent", shortcut: "G then T", category: "Navigation"),
+            WebAppShortcut(actionName: "Sent", shortcut: "G then T", category: "Navigation"),
             WebAppShortcut(actionName: "Go to Drafts", shortcut: "G then D", category: "Navigation"),
+            WebAppShortcut(actionName: "Drafts", shortcut: "G then D", category: "Navigation"),
             WebAppShortcut(actionName: "Search email", shortcut: "/", category: "Navigation"),
             WebAppShortcut(actionName: "Open conversation", shortcut: "O or Return", category: "Navigation"),
             WebAppShortcut(actionName: "Newer conversation", shortcut: "K", category: "Navigation"),
@@ -133,52 +137,82 @@ final class WebAppShortcutDatabase: Sendable {
         name: "Fastmail",
         urlPatterns: ["app.fastmail.com"],
         shortcuts: [
-            // Navigation
-            WebAppShortcut(actionName: "Go to Inbox", shortcut: "G then I", category: "Navigation"),
-            WebAppShortcut(actionName: "Go to Drafts", shortcut: "G then D", category: "Navigation"),
-            WebAppShortcut(actionName: "Go to Sent", shortcut: "G then S", category: "Navigation"),
-            WebAppShortcut(actionName: "Go to Trash", shortcut: "G then T", category: "Navigation"),
-            WebAppShortcut(actionName: "Go to Archive", shortcut: "G then A", category: "Navigation"),
-            WebAppShortcut(actionName: "Go to Contacts", shortcut: "G then C", category: "Navigation"),
-            WebAppShortcut(actionName: "Go to Calendar", shortcut: "G then L", category: "Navigation"),
-            WebAppShortcut(actionName: "Go to Settings", shortcut: "G then E", category: "Navigation"),
-            WebAppShortcut(actionName: "Search", shortcut: "/", category: "Navigation"),
-            WebAppShortcut(actionName: "Focus message list", shortcut: "Escape", category: "Navigation"),
+            // Global navigation
+            WebAppShortcut(actionName: "Go to Mail", shortcut: "⇧G then M", category: "Global Navigation"),
+            WebAppShortcut(actionName: "Go to Contacts", shortcut: "⇧G then A", category: "Global Navigation"),
+            WebAppShortcut(actionName: "Go to Calendar", shortcut: "⇧G then C", category: "Global Navigation"),
+            WebAppShortcut(actionName: "Go to Notes", shortcut: "⇧G then N", category: "Global Navigation"),
+            WebAppShortcut(actionName: "Go to Files", shortcut: "⇧G then F", category: "Global Navigation"),
+            WebAppShortcut(actionName: "Go to Settings", shortcut: "⇧G then S", category: "Global Navigation"),
 
-            // Reading
-            WebAppShortcut(actionName: "Next message", shortcut: "J or ↓", category: "Reading"),
-            WebAppShortcut(actionName: "Previous message", shortcut: "K or ↑", category: "Reading"),
-            WebAppShortcut(actionName: "Open message", shortcut: "O or Return", category: "Reading"),
-            WebAppShortcut(actionName: "Expand/collapse thread", shortcut: "X", category: "Reading"),
+            // General
+            WebAppShortcut(actionName: "Undo", shortcut: "Z", category: "General"),
+
+            // Mail — general
+            WebAppShortcut(actionName: "Compose", shortcut: "C", category: "Mail"),
+            WebAppShortcut(actionName: "Go to folder", shortcut: "G", category: "Mail"),
+            WebAppShortcut(actionName: "Search messages", shortcut: "/", category: "Mail"),
+            WebAppShortcut(actionName: "Sidebar", shortcut: "⌘⇧I", category: "Mail"),
+
+            // Sidebar folder navigation — Fastmail uses G to open folder picker, then type name
+            WebAppShortcut(actionName: "Inbox", shortcut: "G, type name", category: "Mail Navigation"),
+            WebAppShortcut(actionName: "Drafts", shortcut: "G, type name", category: "Mail Navigation"),
+            WebAppShortcut(actionName: "Sent", shortcut: "G, type name", category: "Mail Navigation"),
+            WebAppShortcut(actionName: "Trash", shortcut: "G, type name", category: "Mail Navigation"),
+            WebAppShortcut(actionName: "Archive", shortcut: "G, type name", category: "Mail Navigation"),
+            WebAppShortcut(actionName: "Spam", shortcut: "G, type name", category: "Mail Navigation"),
+            WebAppShortcut(actionName: "Snoozed", shortcut: "G, type name", category: "Mail Navigation"),
+
+            // Mail — navigate & select
+            WebAppShortcut(actionName: "Refresh", shortcut: "U", category: "Mail Navigate"),
+            WebAppShortcut(actionName: "Focus next", shortcut: "J", category: "Mail Navigate"),
+            WebAppShortcut(actionName: "Focus previous", shortcut: "K", category: "Mail Navigate"),
+            WebAppShortcut(actionName: "Open", shortcut: "O or Return", category: "Mail Navigate"),
+            WebAppShortcut(actionName: "Select or deselect", shortcut: "X", category: "Mail Navigate"),
+            WebAppShortcut(actionName: "Pin", shortcut: ". then P", category: "Mail Navigate"),
+
+            // Mail — conversation actions
+            WebAppShortcut(actionName: "Delete to Trash", shortcut: "D", category: "Mail Actions"),
+            WebAppShortcut(actionName: "Move", shortcut: "M or V", category: "Mail Actions"),
+            WebAppShortcut(actionName: "Archive", shortcut: "Y", category: "Mail Actions"),
+            WebAppShortcut(actionName: "Remove Inbox label", shortcut: "H", category: "Mail Actions"),
+            WebAppShortcut(actionName: "Report spam", shortcut: "!", category: "Mail Actions"),
+            WebAppShortcut(actionName: "Mark read", shortcut: ". then R", category: "Mail Actions"),
+            WebAppShortcut(actionName: "Mark unread", shortcut: ". then U", category: "Mail Actions"),
+            WebAppShortcut(actionName: "Unpin", shortcut: ". then N", category: "Mail Actions"),
+            WebAppShortcut(actionName: "Open labels menu", shortcut: "L", category: "Mail Actions"),
+            WebAppShortcut(actionName: "Mute", shortcut: "⇧M", category: "Mail Actions"),
+
+            // Mail — message actions
+            WebAppShortcut(actionName: "Return to mailbox", shortcut: "U", category: "Mail Message"),
+            WebAppShortcut(actionName: "Archive and next", shortcut: "[", category: "Mail Message"),
+            WebAppShortcut(actionName: "Archive and previous", shortcut: "]", category: "Mail Message"),
+            WebAppShortcut(actionName: "Reply", shortcut: "R", category: "Mail Message"),
+            WebAppShortcut(actionName: "Reply to all", shortcut: "A", category: "Mail Message"),
+            WebAppShortcut(actionName: "Forward", shortcut: "F", category: "Mail Message"),
+            WebAppShortcut(actionName: "Display images", shortcut: "⇧L", category: "Mail Message"),
+
+            // Mail — snooze
+            WebAppShortcut(actionName: "Snooze — later", shortcut: "B then 1", category: "Mail Snooze"),
+            WebAppShortcut(actionName: "Snooze — this evening", shortcut: "B then 2", category: "Mail Snooze"),
+            WebAppShortcut(actionName: "Snooze — tomorrow", shortcut: "B then 3", category: "Mail Snooze"),
+            WebAppShortcut(actionName: "Snooze — this weekend", shortcut: "B then 4", category: "Mail Snooze"),
+            WebAppShortcut(actionName: "Snooze — next week", shortcut: "B then 5", category: "Mail Snooze"),
 
             // Compose
-            WebAppShortcut(actionName: "Compose new email", shortcut: "C", category: "Compose"),
-            WebAppShortcut(actionName: "Reply", shortcut: "R", category: "Compose"),
-            WebAppShortcut(actionName: "Reply all", shortcut: "⇧R", category: "Compose"),
-            WebAppShortcut(actionName: "Forward", shortcut: "F", category: "Compose"),
-            WebAppShortcut(actionName: "Send email", shortcut: "⌘Return", category: "Compose"),
+            WebAppShortcut(actionName: "Send", shortcut: "⌘Return", category: "Compose"),
             WebAppShortcut(actionName: "Save draft", shortcut: "⌘S", category: "Compose"),
-
-            // Actions
-            WebAppShortcut(actionName: "Archive", shortcut: "Y", category: "Actions"),
-            WebAppShortcut(actionName: "Delete", shortcut: "#", category: "Actions"),
-            WebAppShortcut(actionName: "Mark read/unread", shortcut: "M", category: "Actions"),
-            WebAppShortcut(actionName: "Star/unstar", shortcut: "S", category: "Actions"),
-            WebAppShortcut(actionName: "Pin/unpin", shortcut: "P", category: "Actions"),
-            WebAppShortcut(actionName: "Snooze", shortcut: "Z", category: "Actions"),
-            WebAppShortcut(actionName: "Move to folder", shortcut: "V", category: "Actions"),
-            WebAppShortcut(actionName: "Label", shortcut: "L", category: "Actions"),
-            WebAppShortcut(actionName: "Select/deselect", shortcut: "X", category: "Actions"),
-            WebAppShortcut(actionName: "Select all", shortcut: "⌘A", category: "Actions"),
-            WebAppShortcut(actionName: "Undo", shortcut: "⌘Z", category: "Actions"),
-
-            // Formatting (in compose)
-            WebAppShortcut(actionName: "Bold", shortcut: "⌘B", category: "Formatting"),
-            WebAppShortcut(actionName: "Italic", shortcut: "⌘I", category: "Formatting"),
-            WebAppShortcut(actionName: "Underline", shortcut: "⌘U", category: "Formatting"),
-            WebAppShortcut(actionName: "Insert link", shortcut: "⌘K", category: "Formatting"),
-            WebAppShortcut(actionName: "Bulleted list", shortcut: "⌘⇧8", category: "Formatting"),
-            WebAppShortcut(actionName: "Numbered list", shortcut: "⌘⇧7", category: "Formatting"),
+            WebAppShortcut(actionName: "Show Cc", shortcut: "⌘⇧C", category: "Compose"),
+            WebAppShortcut(actionName: "Show Bcc", shortcut: "⌘⇧B", category: "Compose"),
+            WebAppShortcut(actionName: "Bold", shortcut: "⌘B", category: "Compose Formatting"),
+            WebAppShortcut(actionName: "Italic", shortcut: "⌘I", category: "Compose Formatting"),
+            WebAppShortcut(actionName: "Underline", shortcut: "⌘U", category: "Compose Formatting"),
+            WebAppShortcut(actionName: "Add link", shortcut: "⌘K", category: "Compose Formatting"),
+            WebAppShortcut(actionName: "Format as code", shortcut: "⌘D", category: "Compose Formatting"),
+            WebAppShortcut(actionName: "Strikethrough", shortcut: "⌘⇧7", category: "Compose Formatting"),
+            WebAppShortcut(actionName: "Bullet list", shortcut: "⌘⇧8", category: "Compose Formatting"),
+            WebAppShortcut(actionName: "Numbered list", shortcut: "⌘⇧9", category: "Compose Formatting"),
+            WebAppShortcut(actionName: "Schedule send", shortcut: "⌘⇧Return", category: "Compose"),
         ]
     )
 

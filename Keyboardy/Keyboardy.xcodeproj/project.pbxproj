@@ -28,7 +28,37 @@
 		AA000030 /* HUDPosition.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000030; };
 		AA000031 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000031; };
 		AA000032 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000032; };
+		AA000040 /* ExtensionBridgeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000040; };
+		AA000041 /* ManifestInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000041; };
+		AA000050 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000050; };
+		AA000051 /* NativeMessageIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000051; };
+		AA000052 /* SocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000052; };
+		AA000060 /* KeyboardyNativeHost in Copy Helpers */ = {isa = PBXBuildFile; fileRef = AB000060; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AE000050 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AE000010 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AE000030;
+			remoteInfo = KeyboardyNativeHost;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AE000040 /* Copy Helpers */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				AA000060 /* KeyboardyNativeHost in Copy Helpers */,
+			);
+			name = "Copy Helpers";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		AB000001 /* KeyboardyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardyApp.swift; sourceTree = "<group>"; };
@@ -55,10 +85,23 @@
 		AB000030 /* HUDPosition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDPosition.swift; sourceTree = "<group>"; };
 		AB000031 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		AB000032 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AB000040 /* ExtensionBridgeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionBridgeService.swift; sourceTree = "<group>"; };
+		AB000041 /* ManifestInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManifestInstaller.swift; sourceTree = "<group>"; };
+		AB000050 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		AB000051 /* NativeMessageIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMessageIO.swift; sourceTree = "<group>"; };
+		AB000052 /* SocketClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocketClient.swift; sourceTree = "<group>"; };
+		AB000060 /* KeyboardyNativeHost */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = KeyboardyNativeHost; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		AC000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC000002 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -72,6 +115,7 @@
 			isa = PBXGroup;
 			children = (
 				AD000002 /* Keyboardy */,
+				AD000020 /* KeyboardyNativeHost */,
 				AD000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -93,6 +137,7 @@
 			isa = PBXGroup;
 			children = (
 				AB000010 /* Keyboardy.app */,
+				AB000060 /* KeyboardyNativeHost */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -132,6 +177,8 @@
 				AB000007 /* BrowserURLDetector.swift */,
 				AB000008 /* WebAppShortcutDatabase.swift */,
 				AB000023 /* WebElementMatcher.swift */,
+				AB000040 /* ExtensionBridgeService.swift */,
+				AB000041 /* ManifestInstaller.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -162,6 +209,16 @@
 			path = HUD;
 			sourceTree = "<group>";
 		};
+		AD000020 /* KeyboardyNativeHost */ = {
+			isa = PBXGroup;
+			children = (
+				AB000050 /* main.swift */,
+				AB000051 /* NativeMessageIO.swift */,
+				AB000052 /* SocketClient.swift */,
+			);
+			path = KeyboardyNativeHost;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -172,15 +229,33 @@
 				AE000002 /* Sources */,
 				AC000001 /* Frameworks */,
 				AE000003 /* Resources */,
+				AE000040 /* Copy Helpers */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AE000055 /* PBXTargetDependency */,
 			);
 			name = Keyboardy;
 			productName = Keyboardy;
 			productReference = AB000010 /* Keyboardy.app */;
 			productType = "com.apple.product-type.application";
+		};
+		AE000030 /* KeyboardyNativeHost */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AF000005 /* Build configuration list for PBXNativeTarget "KeyboardyNativeHost" */;
+			buildPhases = (
+				AE000020 /* Sources */,
+				AC000002 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KeyboardyNativeHost;
+			productName = KeyboardyNativeHost;
+			productReference = AB000060 /* KeyboardyNativeHost */;
+			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
 
@@ -193,6 +268,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					AE000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					AE000030 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -211,6 +289,7 @@
 			projectRoot = "";
 			targets = (
 				AE000001 /* Keyboardy */,
+				AE000030 /* KeyboardyNativeHost */,
 			);
 		};
 /* End PBXProject section */
@@ -251,10 +330,30 @@
 				AA000030 /* HUDPosition.swift in Sources */,
 				AA000031 /* AppSettings.swift in Sources */,
 				AA000032 /* SettingsView.swift in Sources */,
+				AA000040 /* ExtensionBridgeService.swift in Sources */,
+				AA000041 /* ManifestInstaller.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AE000020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000050 /* main.swift in Sources */,
+				AA000051 /* NativeMessageIO.swift in Sources */,
+				AA000052 /* SocketClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AE000055 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AE000030 /* KeyboardyNativeHost */;
+			targetProxy = AE000050 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		AF000010 /* Debug */ = {
@@ -362,6 +461,28 @@
 			};
 			name = Release;
 		};
+		AF000030 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keyboardy.nativehost;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AF000031 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keyboardy.nativehost;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -379,6 +500,15 @@
 			buildConfigurations = (
 				AF000020 /* Debug */,
 				AF000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AF000005 /* Build configuration list for PBXNativeTarget "KeyboardyNativeHost" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AF000030 /* Debug */,
+				AF000031 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
